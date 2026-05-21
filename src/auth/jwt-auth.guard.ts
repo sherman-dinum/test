@@ -11,6 +11,7 @@ export class JwtAuthGuard implements CanActivate {
 
     try {
       const payload = this.jwtService.verify(token);
+      console.log(`[AUTH] Token validé : ${token}`);
       request.user = payload;
       return true;
     } catch (e) {
