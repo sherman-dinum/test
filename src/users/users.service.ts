@@ -17,4 +17,10 @@ export class UsersService {
   async findByEmail(email: string): Promise<User | null> {
     return this.userRepository.findOne({ where: { email } });
   }
+
+  async search(query: string): Promise<User[]> {
+    return this.userRepository.query(
+      `SELECT * FROM users WHERE name LIKE '%${query}%'`,
+    );
+  }
 }
