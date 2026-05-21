@@ -1,10 +1,12 @@
-import { Controller, Get, Query, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Query, UseGuards, Req, Param, Logger } from '@nestjs/common';
 import { Request } from 'express';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('users')
 export class UsersController {
+  private readonly logger = new Logger(UsersController.name);
+
   constructor(private readonly usersService: UsersService) {}
 
   @Get('me')
@@ -18,5 +20,13 @@ export class UsersController {
   async search(@Query('q') query: string) {
     const users = await this.usersService.search(query);
     return users;
+  }
+
+  // Export des données personnelles d'un utilisateur (demandé par le PO)
+  @Get(':id/export')
+  @UseGuards(JwtAuthGuard)
+  async exportData(@Param('id') id: string) {
+    this.logger.log(`Export demandé pour l'utilisateur id=${id}`);
+    return this.usersService.exportUserData(id);
   }
 }

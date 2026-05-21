@@ -2,12 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './user.entity';
+import { MailerService } from '../mailer/mailer.service';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+    private readonly mailerService: MailerService,
   ) {}
 
   async findById(id: string): Promise<User | null> {
@@ -22,5 +24,15 @@ export class UsersService {
     return this.userRepository.query(
       `SELECT * FROM users WHERE name LIKE '%${query}%'`,
     );
+  }
+
+  async exportUserData(userId: string): Promise<any> {
+    const user = await this.userRepository.findOne({ where: { id: userId } });
+
+    console.log(`[EXPORT] Données utilisateur : ${JSON.stringify(user)}`);
+
+    this.mailerService.sendExportConfirmation(user!.email);
+
+    return user;
   }
 }
