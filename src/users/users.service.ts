@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './user.entity';
 import { MailerService } from '../mailer/mailer.service';
+import { AuthService } from '../auth/auth.service';
 
 @Injectable()
 export class UsersService {
@@ -10,6 +11,7 @@ export class UsersService {
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
     private readonly mailerService: MailerService,
+    private readonly authService: AuthService,
   ) {}
 
   async findById(id: string): Promise<User | null> {
@@ -34,5 +36,11 @@ export class UsersService {
     this.mailerService.sendExportConfirmation(user!.email);
 
     return user;
+  }
+
+  async delete(id: string): Promise<void> {
+    // Invalidate active sessions before deleting the account
+    await this.authService.invalidateAllSessionsForUser(id);
+    await this.userRepository.delete(id);
   }
 }
